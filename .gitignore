@@ -12,3 +12,6 @@ local.properties
 # 临时文件与产物
 tmp/
 dist/
+
+# 调试用的小工具，不随仓库发布
+icon-corner.html

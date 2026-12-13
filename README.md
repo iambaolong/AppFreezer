@@ -14,7 +14,6 @@
 - **深色模式**：跟随系统切换
 - **横竖屏适配**：edge-to-edge 沉浸式布局，横屏自动对称留白；横屏输入使用对话框，避免键盘遮挡
 - **超椭圆图标**：应用图标用超椭圆遮罩裁剪，边缘抗锯齿
-- **图标圆角调节器**：附带 [icon-corner.html](icon-corner.html)，浏览器打开即可实时预览并生成圆角参数
 
 ## 原理
 
@@ -57,6 +56,17 @@ buildenv/
 产物输出到 `dist/AppFreezer-<版本名>.apk`，并自动用 `apksigner` 校验、`aapt2` 打印版本信息。
 
 > 每次修改源码后请同时递增 `gradle.properties` 里的 `appVersionCode` 和 `appVersionName`。
+
+### 签名
+
+仓库自带签名密钥 `keystore/appfreezer.jks`，可直接构建出与官方包一致的签名：
+
+| 项 | 值 |
+| --- | --- |
+| store / key 密码 | `appfreezer` |
+| 别名（alias） | `appfreezer` |
+
+如果只想自己发布，请替换为自己的密钥并修改 `app/build.gradle` 里的 `signingConfigs.release`。
 
 ## 安装
 

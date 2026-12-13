@@ -17,7 +17,7 @@ android {
 
     signingConfigs {
         release {
-            storeFile file('../buildenv/keystore.jks')
+            storeFile file('../keystore/appfreezer.jks')
             storePassword 'appfreezer'
             keyAlias 'appfreezer'
             keyPassword 'appfreezer'
