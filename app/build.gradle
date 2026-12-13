@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.teng.appfreezer'
+    compileSdk 37
+    buildToolsVersion '37.0.0'
+
+    defaultConfig {
+        applicationId "com.teng.appfreezer"
+        minSdk 26
+        targetSdk 37
+        versionCode project.property('appVersionCode').toInteger()
+        versionName project.property('appVersionName')
+    }
+
+    signingConfigs {
+        release {
+            storeFile file('../buildenv/keystore.jks')
+            storePassword 'appfreezer'
+            keyAlias 'appfreezer'
+            keyPassword 'appfreezer'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+}

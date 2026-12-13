@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">快冻</string>
+    <string name="search_hint">搜索应用…</string>
+    <string name="cd_refresh">刷新</string>
+    <string name="cd_system">系统应用</string>
+    <string name="cd_frozen">仅已冻结</string>
+    <string name="cd_recipe">冻结配方</string>
+
+    <string name="recipe_title">冻结配方</string>
+    <string name="recipe_hint">把常一起冻结的应用编成一组，一键冻结或解冻</string>
+    <string name="recipe_empty">还没有配方，点下面「新建配方」创建</string>
+    <string name="recipe_new">新建配方</string>
+    <string name="recipe_edit_title">新建配方</string>
+    <string name="recipe_edit_title_edit">编辑配方</string>
+    <string name="recipe_missing">已不在设备上：%1$s</string>
+    <string name="recipe_name_label">配方名称</string>
+    <string name="recipe_selected">已选 %1$d 个应用</string>
+    <string name="recipe_save">保存配方</string>
+    <string name="cd_back">返回</string>
+    <string name="recipe_name_hint">配方名称</string>
+    <string name="recipe_next">下一步</string>
+    <string name="recipe_pick">选择「%1$s」包含的应用</string>
+    <string name="save">保存</string>
+    <string name="recipe_saved">配方已保存</string>
+    <string name="recipe_need_name">请输入配方名称</string>
+    <string name="recipe_need_apps">至少选择一个应用</string>
+    <string name="recipe_count">%1$d 个应用</string>
+    <string name="recipe_frozen">已冻结 %1$d 个应用</string>
+    <string name="recipe_unfrozen">已解冻 %1$d 个应用</string>
+    <string name="recipe_partial">完成 %1$d 个，失败 %2$d 个</string>
+    <string name="recipe_running">正在处理配方…</string>
+    <string name="recipe_freeze_title">冻结配方</string>
+    <string name="recipe_unfreeze_title">解冻配方</string>
+    <string name="recipe_freeze_msg">确定要冻结「%1$s」中的 %2$d 个应用吗？</string>
+    <string name="recipe_unfreeze_msg">确定要解冻「%1$s」中的 %2$d 个应用吗？</string>
+    <string name="recipe_delete">删除配方</string>
+    <string name="recipe_delete_msg">确定删除「%1$s」？</string>
+    <string name="delete">删除</string>
+    <string name="unfreeze">解冻</string>
+    <string name="recipe_no_apps">应用列表还没加载完成，请稍后再试</string>
+
+    <string name="empty_title">没有可显示的应用</string>
+    <string name="empty_hint">试试刷新列表或调整筛选条件</string>
+    <string name="tips_title">操作提示</string>
+    <string name="tips_body">点击应用卡片即可冻结，冻结后桌面图标消失，数据完整保留；再次点击即可解冻。</string>
+
+    <string name="root_banner_missing">未获取 Root 权限，软件无法运行</string>
+    <string name="root_banner_ok">已获取 Root 权限</string>
+    <string name="root_badge">su</string>
+    <string name="root_ok">已授权</string>
+
+    <string name="frozen_tag">已冻结</string>
+    <string name="dialog_system_title">冻结系统应用</string>
+    <string name="dialog_system_msg">%1$s 是系统应用，冻结后可能导致相关系统功能异常（如通知、桌面、输入法失效），请谨慎操作。确定继续吗？</string>
+    <string name="cancel">取消</string>
+    <string name="freeze">冻结</string>
+    <string name="toast_frozen">已冻结</string>
+    <string name="freeze_soon">即将冻结</string>
+    <string name="toast_unfrozen">已解冻</string>
+    <string name="toast_failed">操作失败：%1$s</string>
+    <string name="toast_no_root">未获取 Root 权限</string>
+    <string name="undo">撤销</string>
+    <string name="toast_load_failed">读取应用列表失败：%1$s</string>
+    <string name="toast_busy">正在处理上一个操作，请稍候</string>
+    <string name="toast_details_failed">无法打开应用信息</string>
+</resources>

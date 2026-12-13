@@ -1,0 +1,14 @@
+# 构建工具链与依赖缓存（体积大，不入库）
+buildenv/
+.gradle/
+build/
+app/build/
+
+# 本地配置
+local.properties
+*.iml
+.idea/
+
+# 临时文件与产物
+tmp/
+dist/

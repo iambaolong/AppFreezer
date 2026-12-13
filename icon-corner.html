@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>图标圆角调节器</title>
+<style>
+  :root {
+    --bg: #F4F2E7;
+    --surface: #FBFAF2;
+    --surface-variant: #E9E7DA;
+    --on-surface: #24271C;
+    --on-surface-variant: #6B6F5C;
+    --primary: #414D1E;
+    --on-primary: #FFFFFF;
+    --outline: #9A9C88;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101209;
+      --surface: #191C15;
+      --surface-variant: #2A2F24;
+      --on-surface: #E3E6D8;
+      --on-surface-variant: #C3C8B3;
+      --primary: #C3D49B;
+      --on-primary: #2A3310;
+      --outline: #8D937F;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 20px 16px calc(28px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    color: var(--on-surface);
+    font-family: system-ui, -apple-system, "Noto Sans CJK SC", sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { font-size: 13px; color: var(--on-surface-variant); margin: 0 0 18px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--surface-variant);
+    border-radius: 22px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .row + .row { margin-top: 12px; }
+  .btn {
+    flex: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 44px; padding: 0 18px;
+    border-radius: 22px; border: none;
+    background: var(--primary); color: var(--on-primary);
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; user-select: none;
+  }
+  .btn.tonal {
+    background: var(--surface-variant); color: var(--on-surface);
+  }
+  .stage {
+    display: flex; justify-content: center; align-items: center;
+    padding: 22px 0 10px;
+  }
+  .stage .slot {
+    padding: 16px;
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .stage .slot.on-light { background: #FFFFFF; }
+  .stage .slot.on-dark { background: #101209; }
+  .stage .slot.on-page { background: var(--bg); }
+  canvas { display: block; border-radius: 0; }
+  .label { font-size: 13px; color: var(--on-surface-variant); }
+  .val { font-size: 13px; font-weight: 700; color: var(--on-surface); }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 32px; background: transparent; margin: 0;
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 6px; border-radius: 3px; background: var(--surface-variant);
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 22px; height: 22px; margin-top: -8px;
+    border-radius: 50%; background: var(--primary);
+    border: 3px solid var(--surface);
+    box-shadow: 0 1px 4px rgba(0,0,0,.25);
+  }
+  input[type=range]::-moz-range-track {
+    height: 6px; border-radius: 3px; background: var(--surface-variant);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 22px; height: 22px; border: 3px solid var(--surface);
+    border-radius: 50%; background: var(--primary);
+  }
+  .seg {
+    display: flex; gap: 8px;
+  }
+  .seg button {
+    flex: 1; height: 40px; border-radius: 20px; cursor: pointer;
+    border: 1px solid var(--surface-variant);
+    background: var(--surface); color: var(--on-surface-variant);
+    font-size: 13px;
+  }
+  .seg button.active {
+    background: var(--primary); color: var(--on-primary); border-color: var(--primary);
+    font-weight: 600;
+  }
+  .sizes { display: flex; gap: 18px; justify-content: center; align-items: flex-end; padding: 6px 0 2px; }
+  .sizes figure { margin: 0; text-align: center; }
+  .sizes figcaption { font-size: 11px; color: var(--on-surface-variant); padding-top: 6px; }
+  .mock {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--surface-variant);
+    border-radius: 22px; padding: 13px 14px;
+  }
+  .mock .txt { flex: 1; min-width: 0; }
+  .mock .txt b { display: block; font-size: 16px; }
+  .mock .txt span { font-size: 12px; color: var(--on-surface-variant); }
+  .fake-switch {
+    width: 52px; height: 32px; border-radius: 16px;
+    background: var(--primary); position: relative; flex: none;
+  }
+  .fake-switch::after {
+    content: ""; position: absolute; top: 4px; right: 4px;
+    width: 24px; height: 24px; border-radius: 50%; background: #fff;
+  }
+  pre {
+    margin: 0; padding: 14px; border-radius: 16px;
+    background: var(--surface-variant);
+    font-size: 13px; line-height: 1.7; white-space: pre-wrap; word-break: break-all;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    color: var(--on-surface);
+  }
+  .hint { font-size: 12px; color: var(--on-surface-variant); margin: 10px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>图标圆角调节器</h1>
+  <p class="sub">拖动滑块实时预览，调好后把底部配方发给我</p>
+
+  <div class="card">
+    <div class="row">
+      <label class="btn">选择图片<input id="file" type="file" accept="image/*" hidden></label>
+      <button class="btn tonal" id="sample">示例图标</button>
+    </div>
+    <div class="row">
+      <span class="label">预览底色</span>
+      <div class="seg" style="flex:1">
+        <button data-bg="light" class="active">白</button>
+        <button data-bg="dark">黑</button>
+        <button data-bg="page">页面</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="stage">
+      <div class="slot on-light" id="bigSlot">
+        <canvas id="big"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <span class="label" style="flex:1">圆角比例</span>
+      <span class="val" id="ratioVal">36%</span>
+    </div>
+    <input id="ratio" type="range" min="0" max="50" step="1" value="36">
+
+    <div class="row" style="margin-top:6px">
+      <span class="label" style="flex:1">形状</span>
+    </div>
+    <div class="seg" id="shapeSeg">
+      <button data-shape="round" class="active">圆角矩形</button>
+      <button data-shape="squircle">超椭圆</button>
+    </div>
+
+    <div id="nBox" style="display:none;margin-top:12px">
+      <div class="row">
+        <span class="label" style="flex:1">超椭圆指数 n（越大越方）</span>
+        <span class="val" id="nVal">4.5</span>
+      </div>
+      <input id="n" type="range" min="2" max="8" step="0.1" value="4.5">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label" style="margin-bottom:10px">实际尺寸对比</div>
+    <div class="sizes">
+      <figure><canvas id="s40"></canvas><figcaption>40px</figcaption></figure>
+      <figure><canvas id="s56"></canvas><figcaption>56px</figcaption></figure>
+      <figure><canvas id="s72"></canvas><figcaption>72px</figcaption></figure>
+    </div>
+    <div style="margin-top:16px">
+      <div class="label" style="margin-bottom:8px">在列表里的样子</div>
+      <div class="mock">
+        <canvas id="mockIcon"></canvas>
+        <div class="txt">
+          <b>示例应用</b>
+          <span>com.example.app</span>
+        </div>
+        <div class="fake-switch"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label" style="margin-bottom:8px">配方（发这个给我）</div>
+    <pre id="recipe"></pre>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" id="copy">复制配方</button>
+    </div>
+    <p class="hint" id="copyHint"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var DPR = Math.min(window.devicePixelRatio || 1, 3);
+  var state = { src: null, ratio: 0.36, shape: 'round', n: 4.5, bg: 'light' };
+
+  var bigCanvas = document.getElementById('big');
+  var bigSlot = document.getElementById('bigSlot');
+  var s40 = document.getElementById('s40');
+  var s56 = document.getElementById('s56');
+  var s72 = document.getElementById('s72');
+  var mockIcon = document.getElementById('mockIcon');
+  var recipeEl = document.getElementById('recipe');
+  var copyHint = document.getElementById('copyHint');
+
+  function makeSample() {
+    var c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    var g = c.getContext('2d');
+    var grd = g.createLinearGradient(0, 0, 512, 512);
+    grd.addColorStop(0, '#6E8A3A');
+    grd.addColorStop(1, '#2C3812');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 512, 512);
+    g.fillStyle = 'rgba(255,255,255,0.92)';
+    g.font = 'bold 300px system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('\u2744', 256, 268);
+    return c;
+  }
+
+  function buildPath(g, size) {
+    g.beginPath();
+    if (state.shape === 'squircle') {
+      var a = size / 2, n = state.n, steps = 256;
+      for (var i = 0; i <= steps; i++) {
+        var t = i / steps * Math.PI * 2;
+        var ct = Math.cos(t), st = Math.sin(t);
+        var x = a + a * Math.sign(ct) * Math.pow(Math.abs(ct), 2 / n);
+        var y = a + a * Math.sign(st) * Math.pow(Math.abs(st), 2 / n);
+        if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.closePath();
+    } else {
+      var r = size * state.ratio;
+      g.moveTo(r, 0);
+      g.arcTo(size, 0, size, r, r);
+      g.arcTo(size, size, size - r, size, r);
+      g.arcTo(0, size, 0, size - r, r);
+      g.arcTo(0, 0, r, 0, r);
+      g.closePath();
+    }
+  }
+
+  /** 生成遮罩后的离屏画布（像素尺寸交给调用方） */
+  function masked(sizePx) {
+    var c = document.createElement('canvas');
+    c.width = sizePx; c.height = sizePx;
+    var g = c.getContext('2d');
+    var src = state.src || makeSample();
+    var sw = src.width, sh = src.height;
+    var side = Math.min(sw, sh);
+    // 居中裁剪成正方形，再按目标尺寸绘制
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(src, (sw - side) / 2, (sh - side) / 2, side, side, 0, 0, sizePx, sizePx);
+    g.globalCompositeOperation = 'destination-in';
+    g.fillStyle = '#000';
+    buildPath(g, sizePx);
+    g.fill();
+    return c;
+  }
+
+  function renderInto(canvas, cssSize) {
+    var px = Math.round(cssSize * DPR);
+    canvas.width = px; canvas.height = px;
+    canvas.style.width = cssSize + 'px';
+    canvas.style.height = cssSize + 'px';
+    var g = canvas.getContext('2d');
+    g.clearRect(0, 0, px, px);
+    g.drawImage(masked(px), 0, 0);
+  }
+
+  function recipeText() {
+    var lines = [];
+    if (state.shape === 'squircle') {
+      lines.push('形状：超椭圆（Squircle）');
+      lines.push('指数 n = ' + state.n.toFixed(1));
+      lines.push('实现：|x|^n + |y|^n = 1 采样路径后 DST_IN 裁剪');
+    } else {
+      lines.push('形状：圆角矩形');
+      lines.push('圆角比例 = ' + Math.round(state.ratio * 100) + '%');
+      lines.push('半径 = 图标短边 × ' + state.ratio.toFixed(2));
+      lines.push('RoundedIconView.RADIUS_RATIO = ' + state.ratio.toFixed(2) + 'f');
+    }
+    return lines.join('\n');
+  }
+
+  function renderAll() {
+    renderInto(bigCanvas, 180);
+    renderInto(s40, 40);
+    renderInto(s56, 56);
+    renderInto(s72, 72);
+    renderInto(mockIcon, 44);
+    recipeEl.textContent = recipeText();
+    document.getElementById('ratioVal').textContent = Math.round(state.ratio * 100) + '%';
+    document.getElementById('nVal').textContent = state.n.toFixed(1);
+  }
+
+  // 事件绑定
+  document.getElementById('ratio').addEventListener('input', function (e) {
+    state.ratio = Number(e.target.value) / 100;
+    renderAll();
+  });
+
+  document.getElementById('n').addEventListener('input', function (e) {
+    state.n = Number(e.target.value);
+    renderAll();
+  });
+
+  document.getElementById('shapeSeg').addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    state.shape = btn.dataset.shape;
+    Array.prototype.forEach.call(this.children, function (b) {
+      b.classList.toggle('active', b === btn);
+    });
+    document.getElementById('nBox').style.display =
+      state.shape === 'squircle' ? 'block' : 'none';
+    renderAll();
+  });
+
+  document.querySelectorAll('[data-bg]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.bg = btn.dataset.bg;
+      bigSlot.className = 'slot on-' + state.bg;
+      document.querySelectorAll('[data-bg]').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+    });
+  });
+
+  document.getElementById('file').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var url = URL.createObjectURL(f);
+    var img = new Image();
+    img.onload = function () {
+      state.src = img;
+      renderAll();
+    };
+    img.src = url;
+  });
+
+  document.getElementById('sample').addEventListener('click', function () {
+    state.src = null;
+    renderAll();
+  });
+
+  document.getElementById('copy').addEventListener('click', function () {
+    var text = recipeText();
+    function done() {
+      copyHint.textContent = '已复制，发给开发者即可';
+      setTimeout(function () { copyHint.textContent = ''; }, 2500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) {
+        copyHint.textContent = '长按上面的配方文字手动复制';
+      }
+      document.body.removeChild(ta);
+    }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
