@@ -31,8 +31,8 @@ pm enable --user 0 <包名>          # 解冻
 
 - Android 8.0（API 26）及以上
 - 已获取 Root 权限（Magisk / KernelSU / APatch 等均可）
-- 编译需要 JDK 17、Android SDK（compileSdk 37、build-tools 37.0.0）
-- 依赖 Gradle 8.7 + AGP 8.5.2 + Material Components 1.11.0
+- 编译需要 JDK 21、Android SDK（compileSdk 37、build-tools 37.0.0）
+- 依赖 Gradle 9.9.2 + AGP 9.5.3 + Material Components 1.11.0
 
 ## 构建
 
@@ -42,7 +42,7 @@ pm enable --user 0 <包名>          # 解冻
 buildenv/
 ├── jdk/             # JDK
 ├── android-sdk/     # Android SDK 与 build-tools
-├── gradle-8.7/      # Gradle 发行版
+├── gradle-9.9.2/    # Gradle 发行版
 └── gradle-home/     # 依赖缓存
 ```
 
@@ -58,14 +58,16 @@ buildenv/
 
 ### 签名
 
-仓库自带签名密钥 `keystore/appfreezer.jks`，可直接构建出与官方包一致的签名：
+Release 构建需要自备密钥。在项目根目录创建 `keystore.properties`，填入自己的签名配置：
 
-| 项 | 值 |
-| --- | --- |
-| store / key 密码 | `appfreezer` |
-| 别名（alias） | `appfreezer` |
+```properties
+storeFile=/path/to/your-release.jks
+storePassword=密钥库密码
+keyAlias=密钥别名
+keyPassword=密钥密码
+```
 
-如果只想自己发布，请替换为自己的密钥并修改 `app/build.gradle` 里的 `signingConfigs.release`。
+`storeFile` 支持绝对路径，也可以使用相对于项目根目录的路径。Git 会忽略本地签名配置及常见密钥文件。配置完成后运行 `./build.sh`。只需要调试包时，可在已配置 JDK 和 Android SDK 的环境中运行 `gradle :app:assembleDebug`。
 
 ## 安装
 

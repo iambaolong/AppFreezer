@@ -6,6 +6,10 @@ app/build/
 
 # 本地配置
 local.properties
+keystore.properties
+*.jks
+*.keystore
+*.p12
 *.iml
 .idea/
 

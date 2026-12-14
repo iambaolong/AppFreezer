@@ -2,6 +2,12 @@ plugins {
     id 'com.android.application'
 }
 
+def signingProperties = new Properties()
+def signingPropertiesFile = rootProject.file('keystore.properties')
+if (signingPropertiesFile.isFile()) {
+    signingPropertiesFile.withInputStream { signingProperties.load(it) }
+}
+
 android {
     namespace 'com.teng.appfreezer'
     compileSdk 37
@@ -17,10 +23,10 @@ android {
 
     signingConfigs {
         release {
-            storeFile file('../keystore/appfreezer.jks')
-            storePassword 'appfreezer'
-            keyAlias 'appfreezer'
-            keyPassword 'appfreezer'
+            storeFile rootProject.file(signingProperties.getProperty('storeFile', 'keystore/missing-release-key.jks'))
+            storePassword signingProperties.getProperty('storePassword', '')
+            keyAlias signingProperties.getProperty('keyAlias', '')
+            keyPassword signingProperties.getProperty('keyPassword', '')
         }
     }
 

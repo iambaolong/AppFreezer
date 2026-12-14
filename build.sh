@@ -9,7 +9,7 @@ export GRADLE_USER_HOME="$PWD/buildenv/gradle-home"
 export ANDROID_HOME="$PWD/buildenv/android-sdk"
 export ANDROID_SDK_ROOT="$ANDROID_HOME"
 
-GRADLE="$PWD/buildenv/gradle-8.7/bin/gradle"
+GRADLE="$PWD/buildenv/gradle-9.9.2/bin/gradle"
 # 优先离线；缺少依赖时再联网补齐（缓存在 buildenv/gradle-home）
 if ! "$GRADLE" --offline --no-daemon -q :app:assembleRelease >/dev/null 2>&1; then
   "$GRADLE" --no-daemon -q :app:assembleRelease
@@ -20,10 +20,10 @@ mkdir -p dist
 OUT="dist/AppFreezer-${VERSION_NAME}.apk"
 cp app/build/outputs/apk/release/app-release.apk "$OUT"
 
-APKSIGNER="$PWD/buildenv/android-sdk/build-tools/34.0.0/apksigner"
-AAPT2="$PWD/buildenv/android-sdk/build-tools/34.0.0/aapt2"
+APKSIGNER="$ANDROID_HOME/build-tools/37.0.0/apksigner"
+AAPT2="$ANDROID_HOME/build-tools/37.0.0/aapt2"
 "$APKSIGNER" verify "$OUT" >/dev/null
-"$AAPT2" dump badging "$OUT" | head -5
+"$AAPT2" dump badging "$OUT" | sed -n '1,5p'
 
 echo
 echo "打包完成：$PWD/$OUT"
