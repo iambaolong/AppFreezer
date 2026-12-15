@@ -8,6 +8,7 @@ import android.graphics.Path;
 import android.graphics.PorterDuff;
 import android.graphics.PorterDuffXfermode;
 import android.graphics.RectF;
+import android.graphics.drawable.AdaptiveIconDrawable;
 import android.util.AttributeSet;
 
 import androidx.annotation.NonNull;
@@ -15,12 +16,14 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.core.content.ContextCompat;
 
-/** 绘制时用抗锯齿超椭圆遮罩裁剪图标，避免 clipPath 导致的硬边。 */
+/** 自适应图标绘制时用抗锯齿超椭圆遮罩裁剪，避免 clipPath 导致的硬边；非自适应图标原样绘制。 */
 public class RoundedIconView extends AppCompatImageView {
 
     /** 超椭圆指数：2 为椭圆，越大越接近方形（三星图标约为 4 左右） */
     private static final float EXPONENT = 2.4f;
     private static final int STEPS = 720;
+    /** 冻结态的不透明度，与遮罩盖层的透明度保持一致。 */
+    private static final int DIM_ALPHA = 0x99;
 
     private final Paint maskPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG
             | Paint.DITHER_FLAG);
@@ -44,10 +47,10 @@ public class RoundedIconView extends AppCompatImageView {
         maskPaint.setColor(Color.BLACK);
         maskPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_OUT));
         veilPaint.setColor(ContextCompat.getColor(context, R.color.md_surface));
-        veilPaint.setAlpha(0x99);
+        veilPaint.setAlpha(DIM_ALPHA);
     }
 
-    /** 冻结态：在遮罩范围内盖一层半透明遮罩，避免出现方形灰块。 */
+    /** 冻结态：自适应图标在遮罩范围内盖一层半透明遮罩，非自适应图标整体降透明度。 */
     public void setDimmed(boolean dimmed) {
         if (this.dimmed != dimmed) {
             this.dimmed = dimmed;
@@ -78,6 +81,17 @@ public class RoundedIconView extends AppCompatImageView {
 
     @Override
     protected void onDraw(Canvas canvas) {
+        // 非自适应图标自带外形（方形、圆形或带透明边），再套超椭圆会把图案切坏
+        if (!(getDrawable() instanceof AdaptiveIconDrawable)) {
+            if (dimmed) {
+                int dimSave = canvas.saveLayerAlpha(0f, 0f, getWidth(), getHeight(), DIM_ALPHA);
+                super.onDraw(canvas);
+                canvas.restoreToCount(dimSave);
+            } else {
+                super.onDraw(canvas);
+            }
+            return;
+        }
         int save = canvas.saveLayer(0f, 0f, getWidth(), getHeight(), null);
         super.onDraw(canvas);
         if (getWidth() != cachedWidth || getHeight() != cachedHeight) {
