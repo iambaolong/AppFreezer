@@ -21,6 +21,7 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -36,6 +37,7 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.graphics.Typeface;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -51,12 +53,10 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.shape.MaterialShapeDrawable;
 import com.google.android.material.shape.RelativeCornerSize;
 import com.google.android.material.shape.ShapeAppearanceModel;
-import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.button.MaterialButton;
 
 import java.text.Collator;
@@ -151,6 +151,7 @@ public class MainActivity extends AppCompatActivity implements AppListAdapter.Li
             // 横屏时状态栏/挖孔只出现在单侧，左右取相同值，内容才能保持在屏幕视觉中心
             int side = Math.max(bars.left, bars.right);
             v.setPadding(side, bars.top, side, 0);
+            navBottomInset = bars.bottom;
             if (list != null) {
                 int bottom = Math.max(bars.bottom, ime.bottom);
                 int extra = (int) (16 * getResources().getDisplayMetrics().density);
@@ -794,18 +795,16 @@ public class MainActivity extends AppCompatActivity implements AppListAdapter.Li
         });
     }
 
-    private Snackbar undoBar;
+    private View undoBar;
     private ValueAnimator undoAnimator;
     private AppEntry pendingFreezeEntry;
+    /** 屏幕底部的系统栏高度，延时冻结提示条要让开。 */
+    private int navBottomInset;
 
     /** 3 秒到点后真正执行冻结；用 Handler 保证即使动画被打断也能按时落地。 */
     private final Runnable freezeCommit = new Runnable() {
         @Override
         public void run() {
-            if (undoBar != null) {
-                undoBar.dismiss();
-                undoBar = null;
-            }
             commitPendingFreeze();
         }
     };
@@ -813,43 +812,83 @@ public class MainActivity extends AppCompatActivity implements AppListAdapter.Li
     /** 延时冻结的胶囊倒计时条：3 秒内可撤销，到点才真正冻结。 */
     private void showUndoBar(final AppEntry entry) {
         dismissUndoBar();
-        final Snackbar snackbar = Snackbar.make(findViewById(R.id.root),
-                R.string.freeze_soon, Snackbar.LENGTH_INDEFINITE);
-        snackbar.setAction(R.string.undo, v -> cancelPendingFreeze());
-
-        final View snackView = snackbar.getView();
-        // 50% 相对圆角等于高度一半，形成胶囊；左右留边距避免它是通栏方块
-        MaterialShapeDrawable pill = new MaterialShapeDrawable(ShapeAppearanceModel.builder()
-                .setAllCornerSizes(new RelativeCornerSize(0.5f))
-                .build());
-        pill.setFillColor(ColorStateList.valueOf(MaterialColors.getColor(snackView,
-                com.google.android.material.R.attr.colorSurfaceInverse)));
-        snackView.setBackground(pill);
-        snackView.setPadding(dp(24), snackView.getPaddingTop(),
-                dp(24), snackView.getPaddingBottom());
-        ViewGroup.LayoutParams lp = snackView.getLayoutParams();
-        if (lp instanceof FrameLayout.LayoutParams) {
-            FrameLayout.LayoutParams flp = (FrameLayout.LayoutParams) lp;
-            flp.leftMargin = dp(16);
-            flp.rightMargin = dp(16);
-            snackView.setLayoutParams(flp);
+        ViewGroup host = findViewById(R.id.content);
+        if (host == null) {
+            return;
         }
 
+        final FrameLayout pill = new FrameLayout(this);
+        MaterialShapeDrawable background = new MaterialShapeDrawable(ShapeAppearanceModel.builder()
+                .setAllCornerSizes(new RelativeCornerSize(0.5f))
+                .build());
+        background.setFillColor(ColorStateList.valueOf(getColor(R.color.md_pill)));
+        pill.setBackground(background);
+        pill.setElevation(dp(6));
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(20), dp(11), dp(8), dp(11));
+
+        TextView message = new TextView(this);
+        message.setText(R.string.freeze_soon);
+        message.setTextColor(getColor(R.color.md_on_pill));
+        message.setTextSize(14);
+        row.addView(message, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView undo = new TextView(this);
+        undo.setText(R.string.undo);
+        undo.setTextColor(getColor(R.color.md_on_pill));
+        undo.setTextSize(14);
+        undo.setTypeface(Typeface.DEFAULT_BOLD);
+        undo.setGravity(Gravity.CENTER);
+        undo.setPadding(dp(14), dp(7), dp(14), dp(7));
+        TypedValue ripple = new TypedValue();
+        if (getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless,
+                ripple, true)) {
+            undo.setBackgroundResource(ripple.resourceId);
+        }
+        undo.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                cancelPendingFreeze();
+            }
+        });
+        row.addView(undo, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        pill.addView(row, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+
+        // 倒计时条横跨整个胶囊并贴底居中，左右留出圆弧，避免两端被胶囊圆角切掉
         final ProgressBar progress = new ProgressBar(this, null,
                 android.R.attr.progressBarStyleHorizontal);
         progress.setMax(3000);
         progress.setProgress(3000);
-        progress.setProgressTintList(ColorStateList.valueOf(getColor(R.color.md_on_primary)));
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, dp(2));
-        params.gravity = Gravity.BOTTOM;
-        params.leftMargin = dp(24);
-        params.rightMargin = dp(24);
-        params.bottomMargin = dp(6);
-        ((Snackbar.SnackbarLayout) snackView).addView(progress, params);
+        progress.setProgressTintList(ColorStateList.valueOf(getColor(R.color.md_on_pill)));
+        progress.setProgressBackgroundTintList(
+                ColorStateList.valueOf(getColor(R.color.md_pill_track)));
+        FrameLayout.LayoutParams progressParams = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, dp(2),
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        progressParams.leftMargin = dp(22);
+        progressParams.rightMargin = dp(22);
+        progressParams.bottomMargin = dp(7);
+        pill.addView(progress, progressParams);
 
-        undoBar = snackbar;
-        snackbar.show();
+        FrameLayout.LayoutParams pillParams = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM);
+        int margin = dp(16);
+        pillParams.setMargins(margin, 0, margin, margin + navBottomInset);
+        host.addView(pill, pillParams);
+        pill.setAlpha(0f);
+        pill.setTranslationY(dp(20));
+        pill.animate().alpha(1f).translationY(0f).setDuration(180)
+                .setInterpolator(new DecelerateInterpolator()).start();
+        undoBar = pill;
 
         undoAnimator = ValueAnimator.ofInt(3000, 0);
         undoAnimator.setDuration(3000);
@@ -857,7 +896,7 @@ public class MainActivity extends AppCompatActivity implements AppListAdapter.Li
         undoAnimator.addListener(new AnimatorListenerAdapter() {
             @Override
             public void onAnimationEnd(Animator animation) {
-                if (undoBar == snackbar) {
+                if (undoBar == pill) {
                     ui.removeCallbacks(freezeCommit);
                     freezeCommit.run();
                 }
@@ -876,8 +915,12 @@ public class MainActivity extends AppCompatActivity implements AppListAdapter.Li
             undoAnimator = null;
         }
         if (undoBar != null) {
-            undoBar.dismiss();
+            View bar = undoBar;
             undoBar = null;
+            bar.animate().cancel();
+            if (bar.getParent() instanceof ViewGroup) {
+                ((ViewGroup) bar.getParent()).removeView(bar);
+            }
         }
     }
 

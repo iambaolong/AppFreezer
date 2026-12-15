@@ -20,4 +20,8 @@
     <color name="md_text_frozen">#A5A796</color>
     <color name="md_ripple">#1F414D1E</color>
     <color name="md_hint">#8B8E7B</color>
+    <!-- 延时冻结提示条：明暗模式共用同一个深色胶囊，不做反色 -->
+    <color name="md_pill">#33372A</color>
+    <color name="md_on_pill">#F2F3EC</color>
+    <color name="md_pill_track">#40F2F3EC</color>
 </resources>
